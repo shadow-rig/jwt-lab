@@ -6,7 +6,7 @@ const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-const WEAK_SECRET = "password123"; // The target for cracking
+const WEAK_SECRET = "password123"; 
 const PORT = process.env.PORT || 3000;
 
 app.get('/', (req, res) => {
@@ -27,13 +27,19 @@ app.get('/', (req, res) => {
     try {
         const decoded = jwt.verify(token, WEAK_SECRET);
         if (decoded.role === 'admin') {
-            res.send(`<h1>ACCESS GRANTED</h1><p>Welcome Admin. The Flag is: <b>FLAG{JWT_KING_OF_KALI}</b></p>`);
+            res.send(`
+                <h1>ACCESS GRANTED</h1>
+                <p>Welcome Admin. The Flag is: <b>FLAG{JWT_KING_OF_KALI}</b></p>
+                <a href="/logout">Logout</a>
+            `);
         } else {
+            // Note: The JWT is no longer displayed here. 
+            // Students must find it in their browser cookies.
             res.send(`
                 <h1>User Dashboard</h1>
                 <p>Welcome, ${decoded.username}. Your role is: <b>${decoded.role}</b></p>
-                <p>Your JWT: <code style="word-break:break-all;">${token}</code></p>
-                <p><i>Only users with the 'admin' role can see the flag.</i></p>
+                <p style="color: red;"><i>Access Denied: Only users with the 'admin' role can see the flag.</i></p>
+                <p>Hint: Look where the browser stores session data.</p>
                 <a href="/logout">Logout</a>
             `);
         }
@@ -44,7 +50,6 @@ app.get('/', (req, res) => {
 
 app.post('/login', (req, res) => {
     const { user, pass } = req.body;
-    // Standard user credentials
     if (user === 'guest' && pass === 'guest123') {
         const token = jwt.sign({ username: 'guest', role: 'user' }, WEAK_SECRET, { algorithm: 'HS256' });
         res.cookie('auth_token', token);
